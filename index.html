@@ -1,9 +1,531 @@
-Тест по ГИС — группа 3351
-Тест по ГИС
-Дифференцированный зачёт. Группа 3351 (Геодезия). Время на ответ: 1 минута.
-ФИО обучающегося:
-Номер группы:
-Начать тест
-60
-Далее
-Результат
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест по ГИС — группа 3351</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+            padding: 20px;
+            color: #222;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+        h1 { margin-top: 0; font-size: 24px; }
+        label { display: block; margin: 12px 0 4px; font-weight: bold; }
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        button {
+            margin-top: 18px;
+            padding: 12px 20px;
+            font-size: 16px;
+            border: none;
+            border-radius: 6px;
+            background: #2563eb;
+            color: #fff;
+            cursor: pointer;
+        }
+        button:hover { background: #1d4ed8; }
+        button:disabled { background: #9ca3af; cursor: not-allowed; }
+        .timer {
+            font-size: 20px;
+            font-weight: bold;
+            color: #b91c1c;
+            margin-bottom: 10px;
+        }
+        .progress {
+            color: #555;
+            margin-bottom: 15px;
+        }
+        .warning {
+            color: #b91c1c;
+            font-weight: bold;
+            min-height: 22px;
+            margin-bottom: 10px;
+        }
+        .question {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        .option {
+            display: block;
+            margin: 8px 0;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            cursor: pointer;
+            background: #fafafa;
+        }
+        .option:hover { background: #f0f4ff; }
+        .option input { margin-right: 8px; }
+        .result {
+            font-size: 18px;
+            line-height: 1.6;
+        }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div id="startScreen">
+        <h1>Тест по ГИС</h1>
+        <p>Дифференцированный зачёт. Группа 3351 (Геодезия). Время на ответ: 1 минута.</p>
+        <label for="fio">ФИО обучающегося:</label>
+        <input type="text" id="fio" placeholder="Иванов Иван Иванович" required>
+        <label for="group">Номер группы:</label>
+        <input type="text" id="group" value="3351" required>
+        <button id="startBtn">Начать тест</button>
+    </div>
+
+    <div id="quizScreen" class="hidden">
+        <div class="timer" id="timer">60</div>
+        <div class="progress" id="progress"></div>
+        <div class="warning" id="warning"></div>
+        <div class="question" id="questionText"></div>
+        <div id="options"></div>
+        <button id="nextBtn">Далее</button>
+    </div>
+
+    <div id="resultScreen" class="hidden">
+        <h2>Результат</h2>
+        <div class="result" id="resultText"></div>
+    </div>
+</div>
+
+<script>
+    // ====== НАСТРОЙКА ======
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyNF0UzRKMdj3TGWSY-DQySWtJzIAtYu_8q8DuHSJSABtvTmAZitnJrNlrfR5GRoGXu/exec';
+
+    // ====== ВОПРОСЫ И КЛЮЧ ======
+    const QUESTIONS = [
+        {
+            q: "Что такое геоинформационная система (ГИС)?",
+            options: [
+                "Система для подготовки текстовых и бухгалтерских документов",
+                "Система сбора, хранения, анализа и графической визуализации пространственных данных",
+                "Система автоматизированного проектирования только зданий",
+                "База данных для управления персоналом"
+            ],
+            correct: 1
+        },
+        {
+            q: "Какая из перечисленных задач решается с помощью ГИС?",
+            options: [
+                "Только набор текста",
+                "Только печать бухгалтерских отчётов",
+                "Анализ пространственного распределения объектов и создание карт",
+                "Расчёт заработной платы"
+            ],
+            correct: 2
+        },
+        {
+            q: "Какие из перечисленных программ относятся к настольным ГИС?",
+            options: [
+                "MapInfo, ГИС Панорама, QGIS",
+                "Microsoft Word, Excel",
+                "1С:Предприятие",
+                "Adobe Photoshop"
+            ],
+            correct: 0
+        },
+        {
+            q: "Какие виды обеспечений входят в структуру ГИС?",
+            options: [
+                "Только аппаратное обеспечение",
+                "Только картографические материалы",
+                "Только текстовые инструкции",
+                "Информационное, программное, аппаратное, математическое, лингвистическое"
+            ],
+            correct: 3
+        },
+        {
+            q: "Что такое пространственные данные в ГИС?",
+            options: [
+                "Только числовые таблицы без привязки к местности",
+                "Данные о положении объектов в пространстве (координаты, геометрия) и их атрибутах",
+                "Только растровые изображения без координат",
+                "Только текстовые описания объектов"
+            ],
+            correct: 1
+        },
+        {
+            q: "Какие основные виды пространственных моделей данных используются в ГИС?",
+            options: [
+                "Текстовая и табличная",
+                "Звуковая и видео",
+                "Растровая и векторная",
+                "Только реляционная"
+            ],
+            correct: 2
+        },
+        {
+            q: "Что представляет собой растровая модель пространственных данных?",
+            options: [
+                "Сетка ячеек (пикселей), каждой из которых присвоено значение",
+                "Совокупность точек, линий и полигонов",
+                "Таблица с координатами только точек",
+                "Трёхмерная модель здания"
+            ],
+            correct: 0
+        },
+        {
+            q: "Что представляет собой векторная модель пространственных данных?",
+            options: [
+                "Изображение, разбитое на пиксели",
+                "Только атрибутивные таблицы",
+                "Только растровые снимки",
+                "Объекты описываются геометрическими примитивами: точками, линиями, полигонами"
+            ],
+            correct: 3
+        },
+        {
+            q: "Какие устройства относятся к устройствам ввода пространственной информации в ГИС?",
+            options: [
+                "Принтеры и плоттеры",
+                "Сканеры, дигитайзеры, GPS/ГНСС-приёмники",
+                "Мониторы и проекторы",
+                "Акустические колонки"
+            ],
+            correct: 1
+        },
+        {
+            q: "Что такое сканирование картографического изображения?",
+            options: [
+                "Векторизация линий по растру",
+                "Печать бумажной карты",
+                "Преобразование аналогового картографического материала в цифровое растровое изображение",
+                "Регистрация растра в системе координат"
+            ],
+            correct: 2
+        },
+        {
+            q: "От чего зависит объём памяти, занимаемый отсканированным растровым изображением?",
+            options: [
+                "От разрешения сканирования (dpi), размера изображения и глубины цвета",
+                "Только от названия файла",
+                "Только от скорости интернета",
+                "От версии операционной системы"
+            ],
+            correct: 0
+        },
+        {
+            q: "Что такое регистрация растрового изображения в ГИС (например, в MapInfo)?",
+            options: [
+                "Удаление растра из проекта",
+                "Изменение цветовой палитры",
+                "Сжатие файла изображения",
+                "Привязка растрового изображения к системе координат по контрольным точкам"
+            ],
+            correct: 3
+        },
+        {
+            q: "Что такое векторизация в ГИС?",
+            options: [
+                "Перевод векторных данных в растровое изображение",
+                "Процесс преобразования растрового изображения в векторные объекты (точки, линии, полигоны) с созданием слоёв",
+                "Печать растрового изображения на плоттере",
+                "Сканирование бумажной карты"
+            ],
+            correct: 1
+        },
+        {
+            q: "Что такое слой (таблица) в настольной ГИС MapInfo?",
+            options: [
+                "Только растровое изображение",
+                "Файл шрифтов",
+                "Набор пространственных объектов и связанных с ними атрибутивных данных, представленный в виде таблицы",
+                "Программный модуль для печати"
+            ],
+            correct: 2
+        },
+        {
+            q: "Что содержит тематическая база данных ГИС?",
+            options: [
+                "Атрибутивную информацию об объектах (характеристики, параметры), связанную с графической частью",
+                "Только графические координаты",
+                "Только растровые снимки",
+                "Только тексты инструкций"
+            ],
+            correct: 0
+        },
+        {
+            q: "Что такое запрос с вычисляемым полем в ГИС?",
+            options: [
+                "Запрос на удаление всех записей",
+                "Запрос на печать карты",
+                "Запрос на сканирование изображения",
+                "Запрос, в котором новое поле формируется путём математических или логических операций над существующими полями"
+            ],
+            correct: 3
+        },
+        {
+            q: "Какая из перечисленных ГИС является российской разработкой?",
+            options: [
+                "ArcGIS",
+                "ГИС Панорама",
+                "AutoCAD Map 3D",
+                "Global Mapper"
+            ],
+            correct: 1
+        },
+        {
+            q: "Что такое метаданные пространственных данных в ГИС?",
+            options: [
+                "Основные координаты точек",
+                "Только атрибуты объектов",
+                "Данные о данных: описание структуры, проекции, масштаба, источника и условий получения пространственных данных",
+                "Только растровые пиксели"
+            ],
+            correct: 2
+        },
+        {
+            q: "Что такое картографическая основа в ГИС?",
+            options: [
+                "Совокупность базовых слоёв (гидрография, рельеф, дороги, границы и т.п.), на которые накладывается тематическая информация",
+                "Только тематический слой",
+                "Только легенда карты",
+                "Только таблица базы данных"
+            ],
+            correct: 0
+        },
+        {
+            q: "Для чего в ГИС используется система координат и картографическая проекция?",
+            options: [
+                "Для изменения цвета слоёв",
+                "Для ускорения сканирования бумажных карт",
+                "Для создания текстовых документов",
+                "Для корректного отображения, измерения и анализа пространственных объектов на плоскости или поверхности Земли"
+            ],
+            correct: 3
+        }
+    ];
+
+    // ====== СОСТОЯНИЕ ======
+    let currentIndex = 0;
+    let answers = new Array(QUESTIONS.length).fill(null);
+    let timerId = null;
+    let timeLeft = 60;
+    let windowSwitches = 0;
+    let quizStarted = false;
+    let fio = '';
+    let group = '';
+    let autoSubmitted = false;
+
+    const startScreen = document.getElementById('startScreen');
+    const quizScreen = document.getElementById('quizScreen');
+    const resultScreen = document.getElementById('resultScreen');
+    const timerEl = document.getElementById('timer');
+    const progressEl = document.getElementById('progress');
+    const warningEl = document.getElementById('warning');
+    const questionTextEl = document.getElementById('questionText');
+    const optionsEl = document.getElementById('options');
+    const nextBtn = document.getElementById('nextBtn');
+    const startBtn = document.getElementById('startBtn');
+    const resultText = document.getElementById('resultText');
+
+    // ====== СТАРТ ======
+    startBtn.addEventListener('click', () => {
+        fio = document.getElementById('fio').value.trim();
+        group = document.getElementById('group').value.trim();
+
+        if (!fio) {
+            alert('Введите ФИО обучающегося.');
+            return;
+        }
+        if (!group) {
+            alert('Введите номер группы.');
+            return;
+        }
+
+        quizStarted = true;
+        startScreen.classList.add('hidden');
+        quizScreen.classList.remove('hidden');
+        currentIndex = 0;
+        answers = new Array(QUESTIONS.length).fill(null);
+        windowSwitches = 0;
+        autoSubmitted = false;
+        showQuestion();
+    });
+
+    // ====== ПОКАЗ ВОПРОСА ======
+    function showQuestion() {
+        clearInterval(timerId);
+
+        if (currentIndex >= QUESTIONS.length) {
+            finishQuiz(false);
+            return;
+        }
+
+        const q = QUESTIONS[currentIndex];
+        progressEl.textContent = `Вопрос ${currentIndex + 1} из ${QUESTIONS.length}`;
+        questionTextEl.textContent = q.q;
+        optionsEl.innerHTML = '';
+
+        const letters = ['А', 'Б', 'В', 'Г'];
+        q.options.forEach((opt, idx) => {
+            const label = document.createElement('label');
+            label.className = 'option';
+            const input = document.createElement('input');
+            input.type = 'radio';
+            input.name = 'answer';
+            input.value = idx;
+            input.checked = (answers[currentIndex] === idx);
+            input.addEventListener('change', () => {
+                answers[currentIndex] = idx;
+            });
+            label.appendChild(input);
+            label.appendChild(document.createTextNode(`${letters[idx]}. ${opt}`));
+            optionsEl.appendChild(label);
+        });
+
+        timeLeft = 60;
+        updateTimer();
+        timerId = setInterval(() => {
+            timeLeft--;
+            updateTimer();
+            if (timeLeft <= 0) {
+                clearInterval(timerId);
+                const checked = document.querySelector('input[name="answer"]:checked');
+                if (checked) answers[currentIndex] = parseInt(checked.value, 10);
+                nextQuestion();
+            }
+        }, 1000);
+
+        warningEl.textContent = windowSwitches > 0
+            ? `Внимание! Переключение окон зафиксировано: ${windowSwitches}`
+            : '';
+    }
+
+    function updateTimer() {
+        timerEl.textContent = `Осталось: ${timeLeft} сек`;
+    }
+
+    // ====== ДАЛЕЕ ======
+    nextBtn.addEventListener('click', () => {
+        if (!quizStarted) return;
+        clearInterval(timerId);
+
+        const checked = document.querySelector('input[name="answer"]:checked');
+        if (checked) {
+            answers[currentIndex] = parseInt(checked.value, 10);
+        }
+
+        nextQuestion();
+    });
+
+    function nextQuestion() {
+        currentIndex++;
+        if (currentIndex >= QUESTIONS.length) {
+            finishQuiz(false);
+        } else {
+            showQuestion();
+        }
+    }
+
+    // ====== КОНТРОЛЬ ПЕРЕКЛЮЧЕНИЯ ОКОН ======
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden && quizStarted) {
+            windowSwitches++;
+            warningEl.textContent = `Внимание! Переключение окон зафиксировано: ${windowSwitches}`;
+            if (windowSwitches >= 5 && !autoSubmitted) {
+                autoSubmitted = true;
+                clearInterval(timerId);
+                finishQuiz(true);
+            }
+        }
+    });
+
+    // ====== ЗАВЕРШЕНИЕ ======
+    function finishQuiz(autoSubmit) {
+        quizStarted = false;
+        clearInterval(timerId);
+
+        let correct = 0;
+        answers.forEach((ans, idx) => {
+            if (ans === QUESTIONS[idx].correct) correct++;
+        });
+
+        const total = QUESTIONS.length;
+        const k = correct / total;
+        let grade;
+
+        if (k >= 0.9) grade = 5;
+        else if (k >= 0.8) grade = 4;
+        else if (k >= 0.7) grade = 3;
+        else grade = 2;
+
+        quizScreen.classList.add('hidden');
+        resultScreen.classList.remove('hidden');
+
+        resultText.innerHTML = `
+            <p><strong>ФИО:</strong> ${escapeHtml(fio)}</p>
+            <p><strong>Группа:</strong> ${escapeHtml(group)}</p>
+            <p><strong>Правильных ответов:</strong> ${correct} из ${total}</p>
+            <p><strong>Коэффициент освоения K:</strong> ${k.toFixed(3)}</p>
+            <p><strong>Оценка:</strong> ${grade}</p>
+            <p><strong>Переключений окон:</strong> ${windowSwitches}</p>
+            ${autoSubmitted ? '<p style="color:#b91c1c;"><strong>Тест завершён автоматически из-за переключений окон.</strong></p>' : ''}
+        `;
+
+        const payload = {
+            timestamp: new Date().toISOString(),
+            fio: fio,
+            group: group,
+            correct: correct,
+            total: total,
+            k: Number(k.toFixed(3)),
+            grade: grade,
+            windowSwitches: windowSwitches,
+            autoSubmitted: autoSubmitted,
+            answers: answers
+        };
+
+        sendToGoogle(payload);
+    }
+
+    function escapeHtml(str) {
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+    // ====== ОТПРАВКА В APPS SCRIPT ======
+    function sendToGoogle(data) {
+        if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes('ВАШ_ID')) {
+            console.warn('APPS_SCRIPT_URL не настроен. Данные не отправлены.');
+            alert('Внимание: URL для отправки не настроен. Результат не сохранён.');
+            return;
+        }
+
+        fetch(APPS_SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain' },
+            body: JSON.stringify(data),
+            keepalive: true
+        }).catch(err => {
+            console.error('Ошибка отправки:', err);
+        });
+    }
+</script>
+</body>
+</html>
